@@ -69,7 +69,7 @@ export default function Footer({ data = FOOTER_DATA }: FooterProps) {
           </div>
 
           {/* Contact Us */}
-          <div className="lg:col-span-3">
+          <div id="contact-us" className="scroll-mt-24 lg:col-span-3">
             <h3 className="text-sm font-bold tracking-wide text-white">
               {data.contact.title}
             </h3>

@@ -29,97 +29,187 @@ export const CATEGORY_ITEMS: CategoryStripItem[] = [
   {
     id: "smart-tv",
     name: "Smart TV",
-    href: "#smart-tv",
+    href: "/products?category=smart-tv",
     icon: "tv",
     subcategories: [
-      { name: "4K OLED & QLED TV", href: "#oled-tv" },
-      { name: "Google & Android TV", href: "#google-tv" },
-      { name: "8K Cinema Displays", href: "#8k-tv" },
-      { name: "TV Soundbars", href: "#soundbars" },
+      {
+        name: "4K OLED & QLED TV",
+        href: "/products?category=smart-tv&type=4K+QLED+%26+OLED",
+      },
+      {
+        name: "Google & Android TV",
+        href: "/products?category=smart-tv&type=Google+%26+Android+TV",
+      },
+      { name: "8K Cinema Displays", href: "/products?category=smart-tv&sort=price-desc" },
+      { name: "All Konka TVs", href: "/products?category=smart-tv&brand=KONKA" },
     ],
   },
   {
     id: "air-conditioner",
     name: "Air Conditioner",
-    href: "#air-conditioner",
+    href: "/products?category=air-conditioner",
     icon: "ac",
     subcategories: [
-      { name: "Inverter Split AC", href: "#inverter-ac" },
-      { name: "Non-Inverter AC", href: "#non-inverter-ac" },
-      { name: "1.5 Ton & 2 Ton AC", href: "#capacity-ac" },
-      { name: "Commercial & Cassette", href: "#commercial-ac" },
+      {
+        name: "Inverter Split AC",
+        href: "/products?category=air-conditioner&type=Inverter",
+      },
+      {
+        name: "Non-Inverter AC",
+        href: "/products?category=air-conditioner&type=Non+Inverter",
+      },
+      {
+        name: "1.5 Ton & 2 Ton AC",
+        href: "/products?category=air-conditioner&capacity=1.5+TON,2.0+TON",
+      },
+      {
+        name: "Commercial & Cassette",
+        href: "/products?category=air-conditioner&capacity=2.5+TON,3.0+TON",
+      },
     ],
   },
   {
     id: "refrigerator-freezer",
     name: "Refrigerator & Freezer",
-    href: "#refrigerator-freezer",
+    href: "/products?category=refrigerator-freezer",
     icon: "fridge",
     subcategories: [
-      { name: "Side-by-Side Fridge", href: "#side-by-side" },
-      { name: "Top & Bottom Mount", href: "#top-bottom-fridge" },
-      { name: "Deep Chest Freezer", href: "#chest-freezer" },
-      { name: "Showcase Beverage Cooler", href: "#beverage-cooler" },
+      {
+        name: "Inverter Refrigerators",
+        href: "/products?category=refrigerator-freezer&type=Inverter",
+      },
+      {
+        name: "KONKA Refrigerators",
+        href: "/products?category=refrigerator-freezer&brand=KONKA",
+      },
+      {
+        name: "No-Frost Models",
+        href: "/products?category=refrigerator-freezer&q=No-Frost",
+      },
+      {
+        name: "All Fridges & Freezers",
+        href: "/products?category=refrigerator-freezer",
+      },
     ],
   },
   {
     id: "washing-machine",
     name: "Washing Machine",
-    href: "#washing-machine",
+    href: "/products?category=washing-machine",
     icon: "washer",
     subcategories: [
-      { name: "Front Load Inverter", href: "#front-load" },
-      { name: "Top Load Automatic", href: "#top-load" },
-      { name: "Washer Dryer Combo", href: "#washer-dryer" },
-      { name: "Twin Tub Semi-Auto", href: "#twin-tub" },
+      {
+        name: "Front Load Inverter",
+        href: "/products?category=washing-machine&type=Inverter",
+      },
+      {
+        name: "KONKA Happy Washers",
+        href: "/products?category=washing-machine&brand=KONKA",
+      },
+      {
+        name: "Steam Care Series",
+        href: "/products?category=washing-machine&q=Steam",
+      },
+      {
+        name: "All Washing Machines",
+        href: "/products?category=washing-machine",
+      },
     ],
   },
   {
     id: "kitchen-appliances",
     name: "Kitchen Appliances",
-    href: "#kitchen-appliances",
+    href: "/products?category=kitchen-appliances",
     icon: "kitchen",
     subcategories: [
-      { name: "Microwave & Convection", href: "#microwave" },
-      { name: "Digital Rice Cooker", href: "#rice-cooker" },
-      { name: "Induction & Infrared", href: "#induction" },
-      { name: "Air Fryer & Blender", href: "#air-fryer" },
+      {
+        name: "Microwave & Convection",
+        href: "/products?category=kitchen-appliances&q=Microwave",
+      },
+      {
+        name: "Portable Blenders",
+        href: "/products?category=portable-equipment&q=Blender",
+      },
+      {
+        name: "Kitchen Combo Deals",
+        href: "/products?category=kitchen-appliances&offer=combo",
+      },
+      {
+        name: "All Kitchen Gear",
+        href: "/products?category=kitchen-appliances",
+      },
     ],
   },
   {
     id: "small-appliances",
     name: "Small Appliances",
-    href: "#small-appliances",
+    href: "/products?category=small-appliances",
     icon: "small",
     subcategories: [
-      { name: "Steam & Dry Iron", href: "#steam-iron" },
-      { name: "Electric Kettle", href: "#kettle" },
-      { name: "Vacuum Cleaner", href: "#vacuum" },
-      { name: "Water Purifier", href: "#purifier" },
+      {
+        name: "Steam & Care Packs",
+        href: "/products?category=small-appliances&q=Steam",
+      },
+      {
+        name: "Handheld Vacuums",
+        href: "/products?category=portable-equipment&q=Vacuum",
+      },
+      {
+        name: "Portable Power Stations",
+        href: "/products?category=portable-equipment&q=Power",
+      },
+      {
+        name: "All Portable Gear",
+        href: "/products?category=portable-equipment",
+      },
     ],
   },
   {
     id: "fan-cooler",
     name: "Fan & Cooler",
-    href: "#fan-cooler",
+    href: "/products?category=fan-cooler",
     icon: "fan",
     subcategories: [
-      { name: "Tower & Bladeless Fan", href: "#tower-fan" },
-      { name: "Evaporative Air Cooler", href: "#air-cooler" },
-      { name: "Rechargeable Stand Fan", href: "#rechargeable-fan" },
-      { name: "Ceiling Fans", href: "#ceiling-fan" },
+      {
+        name: "Tower & Bladeless Fan",
+        href: "/products?category=fan-cooler&q=Tower",
+      },
+      {
+        name: "Portable Air Coolers",
+        href: "/products?category=portable-equipment&q=Cooler",
+      },
+      {
+        name: "Rechargeable Stand Fan",
+        href: "/products?category=portable-equipment&q=Fan",
+      },
+      {
+        name: "All Fans & Coolers",
+        href: "/products?category=fan-cooler,portable-equipment",
+      },
     ],
   },
   {
     id: "dehumidifier",
     name: "Dehumidifier",
-    href: "#dehumidifier",
+    href: "/products?category=dehumidifier",
     icon: "dehumidifier",
     subcategories: [
-      { name: "Home Dehumidifier", href: "#home-dehumidifier" },
-      { name: "HEPA Air Purifier", href: "#air-purifier" },
-      { name: "Smart Humidity Control", href: "#smart-humidity" },
-      { name: "Industrial Units", href: "#industrial-dehumidifier" },
+      {
+        name: "Home Dehumidifier",
+        href: "/products?category=dehumidifier",
+      },
+      {
+        name: "HEPA Air Purifier",
+        href: "/products?category=dehumidifier&q=HEPA",
+      },
+      {
+        name: "Portable Climate Gear",
+        href: "/products?category=dehumidifier,portable-equipment",
+      },
+      {
+        name: "All Air Care",
+        href: "/products?category=dehumidifier",
+      },
     ],
   },
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import ProductCard from "@/components/ProductCard";
@@ -15,6 +15,7 @@ type FilterTab = "all" | "discount" | "bogo" | "combo";
 interface FeaturedProductsSectionProps {
   /** Pass dynamic API products array directly when ready */
   products?: ApiProduct[];
+  id?: string;
   eyebrow?: string;
   title?: string;
   subtitle?: string;
@@ -30,11 +31,13 @@ const FILTER_TABS: { id: FilterTab; label: string }[] = [
 
 export default function FeaturedProductsSection({
   products = FEATURED_PRODUCTS,
+  id,
   eyebrow = "Showroom Highlights",
   title = "Featured Products",
   subtitle = "Flagship showroom picks powered directly by your product API schema.",
-  viewAllHref = "#all-products",
+  viewAllHref = "/products",
 }: FeaturedProductsSectionProps) {
+  const headingId = useId();
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
 
   const visibleProducts = products.filter((item) => {
@@ -46,7 +49,8 @@ export default function FeaturedProductsSection({
 
   return (
     <section
-      aria-labelledby="featured-products-heading"
+      id={id}
+      aria-labelledby={headingId}
       className="container mx-auto bg-white px-3 py-8 sm:px-6 sm:py-14 lg:px-8"
     >
       {/* Header + API-Flag Filter Tabs */}
@@ -60,7 +64,7 @@ export default function FeaturedProductsSection({
             {eyebrow}
           </Badge>
           <h2
-            id="featured-products-heading"
+            id={headingId}
             className="mt-2.5 text-xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl"
           >
             {title}

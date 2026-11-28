@@ -1,33 +1,42 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BatteryCharging,
-  Camera,
-  Gamepad2,
-  Headphones,
+  Droplets,
+  Fan,
   Heart,
-  Laptop,
+  Info,
+  LogOut,
+  Mail,
   MapPin,
   Menu,
-  Phone,
+  MessageCircle,
   Refrigerator,
   Search,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
+  ShoppingCart,
   Sparkles,
   Tv,
+  User,
+  Utensils,
+  Wind,
   X,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 
+import { useAuth } from "@/components/AuthProvider";
+import CartDrawer from "@/components/CartDrawer";
+import { useCart } from "@/components/CartProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useWishlist } from "@/components/WishlistProvider";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -73,75 +82,76 @@ interface ShowroomLocation {
 
 const CATEGORIES: CategoryItem[] = [
   {
-    name: "Smartphones",
-    tagline: "5G flagships & foldables",
-    href: "#smartphones",
-    badge: "New",
-    icon: Smartphone,
-  },
-  {
-    name: "Laptops & Macs",
-    tagline: "Ultrabooks & pro workstations",
-    href: "#laptops",
-    icon: Laptop,
-  },
-  {
-    name: "OLED & 4K TVs",
-    tagline: "Cinema panels & Dolby Vision",
-    href: "#televisions",
+    name: "Air Conditioners",
+    tagline: "GREE & Haiko inverter split ACs",
+    href: "/products?category=air-conditioner",
     badge: "Hot",
+    icon: Wind,
+  },
+  {
+    name: "Smart TVs",
+    tagline: "KONKA 4K QLED & Google TVs",
+    href: "/products?category=smart-tv",
+    badge: "New",
     icon: Tv,
   },
   {
-    name: "Hi-Fi Audio",
-    tagline: "Spatial soundbars & ANC",
-    href: "#audio",
-    icon: Headphones,
-  },
-  {
-    name: "Home Appliances",
-    tagline: "Inverter ACs & smart fridges",
-    href: "#appliances",
+    name: "Refrigerators",
+    tagline: "No-frost & mirror glass series",
+    href: "/products?category=refrigerator-freezer",
     icon: Refrigerator,
   },
   {
-    name: "Cameras & Drones",
-    tagline: "Mirrorless bodies & 4K drones",
-    href: "#cameras",
-    icon: Camera,
+    name: "Washing Machines",
+    tagline: "Front load AI & steam care",
+    href: "/products?category=washing-machine",
+    icon: Sparkles,
   },
   {
-    name: "Gaming",
-    tagline: "Consoles & 240Hz monitors",
-    href: "#gaming",
-    icon: Gamepad2,
-  },
-  {
-    name: "Accessories",
-    tagline: "GaN chargers & docks",
-    href: "#accessories",
+    name: "Portable Equipment",
+    tagline: "Power stations, mini coolers & gear",
+    href: "/products?category=portable-equipment",
+    badge: "New",
     icon: BatteryCharging,
+  },
+  {
+    name: "Kitchen & Small",
+    tagline: "Microwaves, blenders & irons",
+    href: "/products?category=kitchen-appliances,small-appliances",
+    icon: Utensils,
+  },
+  {
+    name: "Fans & Coolers",
+    tagline: "Tower coolers & rechargeable fans",
+    href: "/products?category=fan-cooler",
+    icon: Fan,
+  },
+  {
+    name: "Dehumidifiers",
+    tagline: "HEPA purifiers & air care",
+    href: "/products?category=dehumidifier",
+    icon: Droplets,
   },
 ];
 
 const FLAGSHIP_HIGHLIGHTS: FeaturedItem[] = [
   {
-    title: "OLED G5 Cinema Series",
-    subtitle: "Ultra-bright 4K 144Hz panel with live showroom calibration demo.",
-    href: "#oled-cinema",
-    tag: "Experience Zone",
+    title: "GREE Inverter Split ACs",
+    subtitle: "Clivia, Airy & Shimo series from 1.0 TON to 3.0 TON.",
+    href: "/products?category=air-conditioner&brand=GREE",
+    tag: "GREE Cooling",
   },
   {
-    title: "Pro Workstation Studio",
-    subtitle: "M-Series laptops paired with 5K Thunderbolt reference displays.",
-    href: "#workstations",
-    tag: "Creator Pick",
+    title: "KONKA 4K QLED Google TVs",
+    subtitle: "Cinema Beyond 4K QLED with Dolby Vision & 120Hz gaming.",
+    href: "/products?category=smart-tv&brand=KONKA",
+    tag: "KONKA Cinema",
   },
   {
-    title: "Spatial Sound Lounge",
-    subtitle: "Audition Dolby Atmos soundbars and flagship ANC headphones in-store.",
-    href: "#sound-lounge",
-    tag: "Audio Room",
+    title: "Portable Power & Travel Gear",
+    subtitle: "600W solar backup, mini coolers, vacuums & USB-C blenders.",
+    href: "/products?category=portable-equipment",
+    tag: "Portable",
   },
 ];
 
@@ -150,28 +160,28 @@ const SHOWROOMS: ShowroomLocation[] = [
     city: "Banani Flagship",
     address: "Road 11, Block F, Dhaka",
     hours: "10:00 AM – 9:30 PM",
-    href: "#showroom-banani",
+    href: "/showrooms?type=Showroom&q=Banani",
   },
   {
     city: "Dhanmondi Experience",
     address: "Satmasjid Road, Dhaka",
     hours: "10:00 AM – 9:00 PM",
-    href: "#showroom-dhanmondi",
+    href: "/showrooms?type=Showroom&q=Dhanmondi",
   },
   {
     city: "Uttara Center",
     address: "Sector 7, Jashimuddin Ave",
     hours: "10:00 AM – 9:00 PM",
-    href: "#showroom-uttara",
+    href: "/showrooms?type=Showroom&q=Uttara",
   },
 ];
 
 const TRENDING_SEARCHES = [
-  "OLED 4K TV",
-  "Pro Max 5G",
-  "Inverter Split AC",
-  "ANC Headphones",
-  "Creator Laptop",
+  "GREE Inverter",
+  "KONKA QLED",
+  "Washing Machine",
+  "Portable Power",
+  "1.5 TON",
 ];
 
 const DESKTOP_NAV_LINK_CLASS = cn(
@@ -183,13 +193,50 @@ const DESKTOP_TRIGGER_CLASS =
   "h-9 whitespace-nowrap rounded-full bg-transparent px-2.5 text-[13.5px] font-semibold text-zinc-900 transition-colors hover:bg-zinc-100 hover:text-zinc-950 data-popup-open:bg-zinc-100 data-open:bg-zinc-100 xl:h-10 xl:px-4 xl:text-[15px]";
 
 export default function Navbar() {
+  const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { totalItems: cartCount } = useCart();
+  const { count: wishlistCount } = useWishlist();
+  const { user, isAuthenticated, openLoginModal, logout } = useAuth();
 
   const headerRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreCloseTimerRef = useRef<number | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const openMoreMenu = () => {
+    if (moreCloseTimerRef.current !== null) {
+      window.clearTimeout(moreCloseTimerRef.current);
+      moreCloseTimerRef.current = null;
+    }
+    setMoreOpen(true);
+  };
+
+  const scheduleCloseMoreMenu = () => {
+    if (moreCloseTimerRef.current !== null) {
+      window.clearTimeout(moreCloseTimerRef.current);
+    }
+    moreCloseTimerRef.current = window.setTimeout(() => {
+      setMoreOpen(false);
+      moreCloseTimerRef.current = null;
+    }, 130);
+  };
+
+  const navigateToSearch = (rawTerm: string) => {
+    const trimmed = rawTerm.trim();
+    setSearchOpen(false);
+    setMobileOpen(false);
+    if (trimmed) {
+      router.push(`/products?q=${encodeURIComponent(trimmed)}`);
+    } else {
+      router.push("/products");
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 8);
@@ -202,6 +249,7 @@ export default function Navbar() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSearchOpen(false);
+        setMoreOpen(false);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -214,6 +262,9 @@ export default function Navbar() {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setSearchOpen(false);
       }
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -221,6 +272,9 @@ export default function Navbar() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onMouseDown);
+      if (moreCloseTimerRef.current !== null) {
+        window.clearTimeout(moreCloseTimerRef.current);
+      }
     };
   }, []);
 
@@ -260,28 +314,42 @@ export default function Navbar() {
             </p>
           </div>
 
-          <div className="hidden shrink-0 items-center gap-3 md:flex lg:gap-4">
+          <div className="hidden shrink-0 items-center gap-2.5 md:flex lg:gap-3">
             <Link
-              href="#track-order"
+              href="/track-order"
               className="whitespace-nowrap font-medium transition-colors hover:text-zinc-950"
             >
               Track Order
             </Link>
             <Separator orientation="vertical" className="h-3.5 bg-zinc-300" />
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={logout}
+                title={`Signed in as ${user?.name} — Click to sign out`}
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-semibold whitespace-nowrap text-sky-800 transition-colors hover:bg-sky-100"
+              >
+                <User className="size-3.5 text-sky-600" />
+                <span className="max-w-24 truncate">{user?.name}</span>
+                <LogOut className="size-3 text-sky-700" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openLoginModal()}
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 text-xs font-semibold whitespace-nowrap text-zinc-900 shadow-2xs transition-colors hover:bg-zinc-100"
+              >
+                <User className="size-3.5 text-sky-600" />
+                Sign In
+              </button>
+            )}
             <Link
-              href="#book-demo"
-              className="whitespace-nowrap font-medium transition-colors hover:text-zinc-950"
+              href="/showrooms"
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-zinc-950 px-3 text-xs font-semibold whitespace-nowrap text-white shadow-2xs transition-colors hover:bg-zinc-800"
             >
-              Book Demo
+              <MapPin className="size-3.5 text-sky-400" />
+              Store Visit
             </Link>
-            <Separator orientation="vertical" className="h-3.5 bg-zinc-300" />
-            <a
-              href="tel:+8801700000000"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-zinc-950 transition-colors hover:text-sky-600"
-            >
-              <Phone className="size-3.5 text-sky-600" />
-              +880 1700-000000
-            </a>
           </div>
         </div>
       </div>
@@ -328,7 +396,7 @@ export default function Navbar() {
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      setMobileOpen(false);
+                      navigateToSearch(searchQuery);
                     }}
                     className="relative"
                   >
@@ -337,7 +405,7 @@ export default function Navbar() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search phones, TVs, laptops..."
+                      placeholder="Search TVs, ACs, portable gear..."
                       className="h-10 rounded-full border-zinc-200 bg-zinc-50 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:bg-white"
                     />
                   </form>
@@ -347,11 +415,101 @@ export default function Navbar() {
                     <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
                       Explore
                     </p>
+                    <Link
+                      href="/wishlist"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100"
+                    >
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <Heart className="size-4 text-rose-500" />
+                        My Wishlist
+                      </span>
+                      <Badge className="bg-rose-50 text-rose-700 ring-1 ring-rose-200 tabular-nums">
+                        {wishlistCount}
+                      </Badge>
+                    </Link>
+                    <Link
+                      href="/cart"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100"
+                    >
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <ShoppingBag className="size-4 text-sky-600" />
+                        Shopping Cart
+                      </span>
+                      <Badge className="bg-sky-50 text-sky-700 ring-1 ring-sky-200 tabular-nums">
+                        {cartCount}
+                      </Badge>
+                    </Link>
+                    {isAuthenticated ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setMobileOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100"
+                      >
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                          <User className="size-4 text-sky-600" />
+                          {user?.name}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500">
+                          <LogOut className="size-3.5" />
+                          Sign Out
+                        </span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileOpen(false);
+                          openLoginModal();
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100"
+                      >
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                          <User className="size-4 text-sky-600" />
+                          Sign In / Register
+                        </span>
+                        <ArrowRight className="size-4 text-zinc-400" />
+                      </button>
+                    )}
                     {[
-                      { label: "Flagship Deals", href: "#deals", badge: "Hot" },
-                      { label: "Smart Home", href: "#smart-home" },
-                      { label: "EMI & Care", href: "#emi-warranty" },
-                      { label: "Showroom Locator", href: "#showrooms" },
+                      {
+                        label: "All Products",
+                        href: "/products",
+                      },
+                      {
+                        label: "Flagship Deals",
+                        href: "/products?offer=discount",
+                        badge: "Hot",
+                      },
+                      {
+                        label: "Smart Home",
+                        href: "/products?category=smart-tv,air-conditioner",
+                      },
+                      {
+                        label: "BOGO & Combo",
+                        href: "/products?offer=bogo,combo",
+                      },
+                      {
+                        label: "Flash Sales",
+                        href: "/flash-sales",
+                        badge: "Hot",
+                      },
+                      {
+                        label: "Special Offers",
+                        href: "/special-offers",
+                      },
+                      {
+                        label: "Track Order",
+                        href: "/track-order",
+                      },
+                      {
+                        label: "Store Locator",
+                        href: "/showrooms",
+                      },
                     ].map((link) => (
                       <Link
                         key={link.label}
@@ -419,7 +577,7 @@ export default function Navbar() {
                 <SheetFooter className="border-t border-zinc-200/80 bg-zinc-50/70 p-4">
                   <div className="grid grid-cols-2 gap-2">
                     <Link
-                      href="#book-visit"
+                      href="/showrooms"
                       onClick={() => setMobileOpen(false)}
                       className={cn(
                         buttonVariants({ variant: "default" }),
@@ -529,10 +687,10 @@ export default function Navbar() {
                         </div>
                         <NavigationMenuLink
                           closeOnClick
-                          render={<Link href="#book-demo" />}
+                          render={<Link href="/products" />}
                           className="mt-4 inline-flex w-full items-center justify-between rounded-lg bg-zinc-950 px-3.5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-zinc-800"
                         >
-                          <span>Book Private Demo</span>
+                          <span>Browse All Products</span>
                           <ArrowRight className="size-4" />
                         </NavigationMenuLink>
                       </div>
@@ -577,7 +735,7 @@ export default function Navbar() {
                 {/* Single-line Link: Deals */}
                 <NavigationMenuItem>
                   <NavigationMenuLink
-                    render={<Link href="#deals" />}
+                    render={<Link href="/products?offer=discount" />}
                     className={DESKTOP_NAV_LINK_CLASS}
                   >
                     <span className="size-2 shrink-0 rounded-full bg-amber-500" />
@@ -588,20 +746,20 @@ export default function Navbar() {
                 {/* Single-line Link: Smart Home */}
                 <NavigationMenuItem>
                   <NavigationMenuLink
-                    render={<Link href="#smart-home" />}
+                    render={<Link href="/products?category=smart-tv,air-conditioner" />}
                     className={DESKTOP_NAV_LINK_CLASS}
                   >
                     Smart Home
                   </NavigationMenuLink>
                 </NavigationMenuItem>
 
-                {/* Single-line Link: EMI & Care */}
+                {/* Single-line Link: All Products */}
                 <NavigationMenuItem>
                   <NavigationMenuLink
-                    render={<Link href="#emi-warranty" />}
+                    render={<Link href="/products" />}
                     className={DESKTOP_NAV_LINK_CLASS}
                   >
-                    EMI &amp; Care
+                    All Products
                   </NavigationMenuLink>
                 </NavigationMenuItem>
 
@@ -633,6 +791,14 @@ export default function Navbar() {
                           </div>
                         </NavigationMenuLink>
                       ))}
+                      <NavigationMenuLink
+                        closeOnClick
+                        render={<Link href="/showrooms" />}
+                        className="mt-2 flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-100"
+                      >
+                        <span>View All Showrooms &amp; Dealers</span>
+                        <ArrowRight className="size-3.5 text-sky-600" />
+                      </NavigationMenuLink>
                     </div>
                   </NavigationMenuContent>
                 </NavigationMenuItem>
@@ -663,45 +829,135 @@ export default function Navbar() {
             </Button>
 
             <Link
-              href="#wishlist"
-              aria-label="Wishlist"
+              href="/wishlist"
+              aria-label={`Wishlist (${wishlistCount} items)`}
               className={cn(
                 buttonVariants({ variant: "outline", size: "icon-lg" }),
-                "relative hidden size-9 rounded-full border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 sm:inline-flex sm:size-10"
+                "relative hidden size-9 rounded-full border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 min-[360px]:inline-flex sm:size-10"
               )}
             >
               <Heart className="size-4 sm:size-[18px]" />
               <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-zinc-950 px-1 text-[11px] font-bold text-white tabular-nums">
-                2
+                {wishlistCount}
               </span>
             </Link>
 
-            <Link
-              href="#cart"
-              aria-label="Shopping cart"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-9 gap-1.5 rounded-full border-zinc-200 bg-white px-2.5 text-zinc-900 hover:bg-zinc-100 hover:text-zinc-950 sm:h-10 sm:gap-2 sm:px-3.5"
-              )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Shopping cart (${cartCount} items)`}
+              aria-expanded={cartOpen}
+              className="h-9 gap-1.5 rounded-full border-zinc-200 bg-white px-2.5 text-zinc-900 hover:bg-zinc-100 hover:text-zinc-950 sm:h-10 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="size-4 text-sky-600 sm:size-[18px]" />
               <span className="hidden whitespace-nowrap text-sm font-semibold sm:inline lg:hidden xl:inline">
                 Cart
               </span>
               <Badge className="h-4.5 min-w-4.5 justify-center rounded-full bg-zinc-950 px-1 text-[11px] font-bold text-white tabular-nums sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-xs">
-                3
+                {cartCount}
               </Badge>
-            </Link>
+            </Button>
 
-            <Link
-              href="#book-visit"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "hidden h-9 rounded-full bg-zinc-950 px-3.5 text-xs font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-zinc-800 md:inline-flex xl:h-10 xl:px-5 xl:text-sm"
-              )}
+            {/* Hover More Navigation Menu (3-line button, desktop only) */}
+            <div
+              ref={moreRef}
+              onMouseEnter={openMoreMenu}
+              onMouseLeave={scheduleCloseMoreMenu}
+              className="relative hidden lg:block"
             >
-              Visit Showroom
-            </Link>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                aria-label="More menu"
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                className={cn(
+                  "flex h-9 flex-col items-center justify-center gap-0.5 rounded-xl border px-2 transition-all sm:h-10 sm:px-2.5",
+                  moreOpen
+                    ? "border-sky-400 bg-sky-50/70 text-sky-600 shadow-2xs"
+                    : "border-zinc-200 bg-white text-sky-600 hover:border-sky-300 hover:bg-sky-50/50"
+                )}
+              >
+                <Menu className="size-4 text-sky-500" />
+                <span className="text-[10px] font-semibold leading-none text-sky-600">
+                  More
+                </span>
+              </button>
+
+              {moreOpen && (
+                <div className="animate-in fade-in slide-in-from-top-1 duration-150 absolute top-full right-0 z-50 pt-2">
+                  <div
+                    role="menu"
+                    className="w-56 rounded-2xl border border-zinc-200/90 bg-white p-2 shadow-xl shadow-zinc-950/10"
+                  >
+                    <Link
+                      href="/flash-sales"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-sky-50/70 hover:text-zinc-950"
+                    >
+                      <ShoppingBag className="size-4.5 shrink-0 text-sky-500" />
+                      <span>Flash sales</span>
+                    </Link>
+
+                    <Link
+                      href="/special-offers"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-sky-50/70 hover:text-zinc-950"
+                    >
+                      <ShoppingCart className="size-4.5 shrink-0 text-sky-500" />
+                      <span>Special Offers</span>
+                    </Link>
+
+                    <Separator className="my-1.5 bg-zinc-100" />
+
+                    <Link
+                      href="/track-order"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-sky-50/70 hover:text-zinc-950"
+                    >
+                      <Info className="size-4.5 shrink-0 text-sky-500" />
+                      <span>Delivery</span>
+                    </Link>
+
+                    <Link
+                      href="/showrooms"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-sky-50/70 hover:text-zinc-950"
+                    >
+                      <MapPin className="size-4.5 shrink-0 text-sky-500" />
+                      <span>Store Locations</span>
+                    </Link>
+
+                    <a
+                      href="https://wa.me/8801755696029"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-emerald-50/70 hover:text-zinc-950"
+                    >
+                      <MessageCircle className="size-4.5 shrink-0 text-emerald-500" />
+                      <span>WhatsApp</span>
+                    </a>
+
+                    <Link
+                      href="#contact-us"
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-sky-50/70 hover:text-zinc-950"
+                    >
+                      <Mail className="size-4.5 shrink-0 text-sky-500" />
+                      <span>Contact Us</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -710,7 +966,10 @@ export default function Navbar() {
           <div className="animate-in fade-in slide-in-from-top-2 duration-200 absolute inset-x-0 top-full border-b border-zinc-200 bg-white/98 shadow-xl shadow-zinc-950/5 backdrop-blur-xl">
             <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
               <form
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  navigateToSearch(searchQuery);
+                }}
                 className="flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50/80 p-1.5 pl-4 transition-colors focus-within:border-sky-400 focus-within:bg-white"
               >
                 <Search className="size-4 shrink-0 text-sky-600" />
@@ -719,7 +978,7 @@ export default function Navbar() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search smartphones, OLED TVs, laptops, inverter ACs..."
+                  placeholder="Search GREE ACs, KONKA TVs, portable equipment..."
                   className="h-8 border-0 bg-transparent px-1 text-sm text-zinc-950 shadow-none placeholder:text-zinc-400 focus-visible:ring-0"
                 />
                 {searchQuery && (
@@ -750,7 +1009,10 @@ export default function Navbar() {
                   <button
                     key={term}
                     type="button"
-                    onClick={() => setSearchQuery(term)}
+                    onClick={() => {
+                      setSearchQuery(term);
+                      navigateToSearch(term);
+                    }}
                     className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs whitespace-nowrap text-zinc-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
                   >
                     {term}
@@ -761,6 +1023,7 @@ export default function Navbar() {
           </div>
         )}
       </div>
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
     </header>
   );
 }

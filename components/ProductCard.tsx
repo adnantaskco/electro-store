@@ -14,8 +14,10 @@ import {
   Star,
 } from "lucide-react";
 
+import { useCart } from "@/components/CartProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useWishlist } from "@/components/WishlistProvider";
 import type { ApiProduct } from "@/lib/products-data";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +55,14 @@ function formatAmount(raw: string | number | null | undefined): string {
   });
 }
 
+const EMI_TENURE_MONTHS = 12;
+
+function calculateMonthlyEmi(rawPrice: string): number | null {
+  const amount = Number.parseFloat(rawPrice);
+  if (Number.isNaN(amount) || amount <= 0) return null;
+  return Math.round(amount / EMI_TENURE_MONTHS);
+}
+
 function getReviewMeta(review: ApiProduct["review"]) {
   if (review === null || review === undefined) return null;
   if (typeof review === "number") return { rating: review, count: null };
@@ -70,8 +80,10 @@ export default function ProductCard({
   className,
 }: ProductCardProps) {
   const [added, setAdded] = useState(false);
-  const [wishlisted, setWishlisted] = useState(false);
   const [compared, setCompared] = useState(false);
+  const { addToCart } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const wishlisted = isWishlisted(product.id);
 
   const primarySrc = normalizeImageUrl(
     product.image_variants?.medium || product.image
@@ -90,11 +102,13 @@ export default function ProductCard({
     saleNum < retailNum;
 
   const activePrice = showDiscount ? product.sale_price : product.retail_price;
+  const monthlyEmi = calculateMonthlyEmi(activePrice);
   const reviewMeta = getReviewMeta(product.review);
   const productHref = `/products/${product.slug}`;
 
   const handleAdd = () => {
     if (!isAvailable) return;
+    addToCart(product, 1);
     setAdded(true);
     onAddToCart?.(product);
     setTimeout(() => setAdded(false), 1500);
@@ -268,6 +282,11 @@ export default function ProductCard({
               Combo: ৳{formatAmount(product.combo_items_total)}
             </p>
           )}
+          {monthlyEmi !== null && (
+            <p className="mt-1 text-[10.5px] font-medium leading-tight text-sky-700 tabular-nums sm:text-[11.5px]">
+              EMI Start from ৳{monthlyEmi.toLocaleString("en-US")}/month
+            </p>
+          )}
         </div>
       </div>
 
@@ -305,13 +324,10 @@ export default function ProductCard({
           type="button"
           variant="outline"
           size="icon-lg"
-          onClick={() =>
-            setWishlisted((prev) => {
-              const next = !prev;
-              onWishlistToggle?.(product, next);
-              return next;
-            })
-          }
+          onClick={() => {
+            const next = toggleWishlist(product);
+            onWishlistToggle?.(product, next);
+          }}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={wishlisted}
           className={cn(
